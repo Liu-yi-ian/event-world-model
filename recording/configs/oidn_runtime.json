@@ -1,0 +1,7 @@
+{
+  "version": "2.3.3",
+  "source": "https://github.com/RenderKit/oidn/releases/download/v2.3.3/oidn-2.3.3.x86_64.linux.tar.gz",
+  "archive_sha256": "3c385230d9e6f63527ba72f2229594dbac5051674219d72e0044b5d0b841796f",
+  "reason": "Bundled OIDN 2.0.1: unsupported device type CUDA on RTX 5090",
+  "upstream_issue": "https://github.com/haosulab/SAPIEN/issues/243"
+}

@@ -1,0 +1,13 @@
+# Only code, its documentation and the demo videos are tracked; data, environments and
+# results stay local (checkpoint and expert plans are release assets).
+/*
+!/ewm/
+!/recording/
+!/README.md
+!/RESULTS.md
+!/media/
+!/.gitignore
+/recording/data/
+/recording/results/
+__pycache__/
+*.pyc

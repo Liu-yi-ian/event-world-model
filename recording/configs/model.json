@@ -1,0 +1,226 @@
+{
+  "source_design": "Full_Research_Design_CN.pdf",
+  "lewm_commit": "8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+  "seed": 41,
+  "model": {
+    "height": 96,
+    "width": 128,
+    "patch": 16,
+    "dim": 192,
+    "encoder_depth": 12,
+    "fast_depth": 3,
+    "fine_depth": 6,
+    "history": 4,
+    "q_dim": 28,
+    "action_dim": 28,
+    "task_dim": 1,
+    "horizon": 4,
+    "sigreg_projections": 1024,
+    "encoder_heads": 3,
+    "projector_hidden": 2048,
+    "max_fast_interval": 0.096,
+    "encoder_image_size": 224,
+    "encoder_patch_size": 14,
+    "fine_heads": 16,
+    "fine_dim_head": 64,
+    "fine_mlp_dim": 2048,
+    "fine_dropout": 0.1,
+    "fine_context_frames": 3,
+    "encoder_gradient_checkpointing": true,
+    "history_seconds": 0.384,
+    "maximum_history_windows": 32
+  },
+  "sensor": {
+    "physics_dt": 0.004,
+    "event_window": 0.012,
+    "rgbd_initial_period": 0.096,
+    "rgbd_min_period": 0.096,
+    "rgbd_max_age": 0.768,
+    "rgbd_delay": 0.024,
+    "event_delay": 0.004,
+    "contrast_positive": 0.2,
+    "contrast_negative": 0.2,
+    "noise_rate": 0.0,
+    "width": 128,
+    "height": 96,
+    "views": [
+      "head",
+      "left",
+      "right"
+    ],
+    "event_views": [
+      "head"
+    ]
+  },
+  "training": {
+    "batch_size": 8,
+    "steps": 30000,
+    "lr": 0.0001,
+    "weight_decay": 0.001,
+    "workers": 0,
+    "seeds": [
+      41,
+      42,
+      43
+    ],
+    "weights": {
+      "obs": 1.0,
+      "roll": 1.0,
+      "fast": 1.0,
+      "fine": 1.0,
+      "effect": 0.1,
+      "score": 4.0,
+      "refresh": 0.1,
+      "sigreg": 0.09,
+      "decode": 1.0,
+      "proposal": 2.0
+    },
+    "validation_every": 1000,
+    "sigreg_token_groups": 48,
+    "sigreg_grouping": "Across examples at fixed endpoint/token position, to prevent positional-only variance",
+    "checkpoint_selection": "validation only; weighted obs/roll/F/V/S/proposal with noncollapse guard; no final-step override",
+    "warmup_steps": 500,
+    "gradient_clip": 1.0,
+    "validation_seed": 708,
+    "minimum_feature_std": 0.05,
+    "normalization": "fixed sigma=1, squared L2 averaged over channels; train-only physical input z-score",
+    "pretrained_lr_multiplier": 0.2,
+    "precision": "bf16",
+    "checkpoint_every": 1000,
+    "sampling": "uniform trajectory progress mapped to valid start for the actual queried horizon; includes terminal windows",
+    "warm_start": null,
+    "trajectory_sampling_weights": {},
+    "selection_terms": [
+      "obs",
+      "roll",
+      "fast",
+      "fine",
+      "score",
+      "proposal"
+    ],
+    "validation_lag_windows": [
+      0,
+      32
+    ],
+    "validation_observation_steps": 8,
+    "validation_observation_stride": 4
+  },
+  "planner": {
+    "candidates": 16,
+    "refine": 4,
+    "cem_iterations": 2,
+    "elite": 4,
+    "action_std": 0.015,
+    "action_cost": 0.02,
+    "execute_prefix": 0.096,
+    "control_delay": 0.008,
+    "action_dt": 0.024,
+    "stage_weights": [
+      0.4,
+      0.1,
+      0.15,
+      0.35
+    ],
+    "proposal_ensemble_window": 0.096,
+    "minimum_action_std": 0.003,
+    "proposal_search_radius": 0.03,
+    "query_period": 0.048
+  },
+  "scheduler": {
+    "min_review": 0.048,
+    "max_review": 0.096,
+    "epsilon_threshold": 0.2,
+    "advantage_threshold": 0.04,
+    "interaction_threshold": 0.5,
+    "gap_threshold": 0.04,
+    "refresh_threshold": 0.15,
+    "stale_threshold": 0.5
+  },
+  "evaluation": {
+    "protocols": [
+      "continuous_measured_discrete_event"
+    ],
+    "max_seconds": 38.4,
+    "max_steps": 400,
+    "policy_dt": 0.096,
+    "controller": "shared bounded 4ms position/velocity; physical macro clock 96ms; explicitly extended protocol",
+    "selection": "validation surrogate checkpoint; development closed-loop required; final holdout remains sealed",
+    "test_initializations": 20,
+    "continuous_protocol_complete": false,
+    "save_visualization": false
+  },
+  "implementation_choices": [
+    "Head and both wrist RGB-D fusion with synchronized calibrated packets",
+    "Official OGBench-Cube initialization; transfer benefit must be measured",
+    "30000 steps is an exploration ceiling, not a convergence claim",
+    "Closed-loop train/validation gate before any new held-out test",
+    "Fresh independent scenes; no held-out test scenes enter training"
+  ],
+  "schema": "hierarchical_multiview_v9",
+  "initialization": {
+    "source": "LeWM OGBench-Cube official checkpoint",
+    "model_revision": "b0747c5002e86d2ce8f3cd8178004b97524c587d",
+    "weights": "data/lewm_native_cube/model/weights.pt",
+    "sha256": "2839a907362f403f9136383016e91774373a295d958ae75121791f22a9fddf89",
+    "load": [
+      "encoder",
+      "projector",
+      "predictor",
+      "pred_proj"
+    ],
+    "excluded": "Cube end-effector actions require a new Aloha joint-command interface",
+    "trainable": "all reused and new weights; no frozen target encoder"
+  },
+  "repair_version": "grasp_v11",
+  "time_contract": {
+    "query_profiles": [
+      [
+        0.048,
+        0.096,
+        0.384,
+        0.768
+      ],
+      [
+        0.048,
+        0.192,
+        0.768,
+        1.536
+      ],
+      [
+        0.048,
+        0.192,
+        1.536,
+        2.532
+      ]
+    ],
+    "deployment_profile": 1,
+    "training_lag_windows": [
+      0,
+      2,
+      8,
+      16,
+      32,
+      64
+    ],
+    "observation_profiles": [
+      [
+        8,
+        4
+      ],
+      [
+        16,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        32,
+        2
+      ]
+    ],
+    "units": "seconds from replaceable action time; 12ms absolute grid",
+    "long_profile_basis": "train successful replay contact-to-lift P95 2.526s rounded to 12ms; experimental candidate"
+  }
+}
